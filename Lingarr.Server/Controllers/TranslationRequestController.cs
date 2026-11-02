@@ -3,6 +3,7 @@ using Lingarr.Server.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using Lingarr.Server.Interfaces.Services;
 using Lingarr.Server.Models;
+using Lingarr.Server.Models.Api;
 using Lingarr.Server.Models.TranslationRequests;
 
 namespace Lingarr.Server.Controllers;
@@ -120,6 +121,26 @@ public class TranslationRequestController : ControllerBase
         }
 
         return NotFound(translationRequest);
+    }
+
+    /// <summary>
+    /// Removes translation requests by id, or every request matching the current search.
+    /// </summary>
+    /// <param name="request">Ids, or a filter with optional exclusions</param>
+    /// <response code="200">Returns the number of removed translation requests</response>
+    /// <response code="400">If neither ids nor allMatching was provided</response>
+    [HttpPost("remove/bulk")]
+    public async Task<ActionResult<int>> RemoveTranslationRequests([FromBody] BulkRemoveRequest request)
+    {
+        request.Ids ??= [];
+
+        if (!request.AllMatching && request.Ids.Count == 0)
+        {
+            return BadRequest(new { Error = "Provide ids or set allMatching." });
+        }
+
+        var removed = await _translationRequestService.RemoveTranslationRequests(request);
+        return Ok(removed);
     }
 
     /// <summary>

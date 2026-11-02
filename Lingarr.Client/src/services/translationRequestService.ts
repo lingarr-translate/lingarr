@@ -1,5 +1,10 @@
 import { AxiosError, AxiosResponse, AxiosStatic } from 'axios'
-import { IProofreadLineApplyRequest, ITranslationRequest, ITranslationRequestService } from '@/ts'
+import {
+    IBulkRemoveRequest,
+    IProofreadLineApplyRequest,
+    ITranslationRequest,
+    ITranslationRequestService
+} from '@/ts'
 
 const service = (
     http: AxiosStatic,
@@ -64,6 +69,22 @@ const service = (
     remove<T>(translationRequest: ITranslationRequest): Promise<T> {
         return new Promise((resolve, reject) => {
             http.post(`${resource}/remove`, translationRequest)
+                .then((response: AxiosResponse<T>) => {
+                    resolve(response.data)
+                })
+                .catch((error: AxiosError) => {
+                    reject(error.response)
+                })
+        })
+    },
+    removeBulk<T>(request: IBulkRemoveRequest): Promise<T> {
+        return new Promise((resolve, reject) => {
+            http.post(`${resource}/remove/bulk`, {
+                ids: request.ids ?? [],
+                allMatching: request.allMatching ?? false,
+                searchQuery: request.searchQuery,
+                excludeIds: request.excludeIds ?? []
+            })
                 .then((response: AxiosResponse<T>) => {
                     resolve(response.data)
                 })

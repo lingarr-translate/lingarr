@@ -70,6 +70,13 @@ public interface ITranslationRequestService
         int pageSize);
 
     /// <summary>
+    /// Removes translation requests by id, or every request matching the search.
+    /// </summary>
+    /// <param name="request">Ids, or a filter with optional exclusions</param>
+    /// <returns>The number of translation requests removed</returns>
+    Task<int> RemoveTranslationRequests(BulkRemoveRequest request);
+
+    /// <summary>
     /// Removes an existing translation request and its associated background job.
     /// </summary>
     /// <param name="cancelRequest">The translation request to remove</param>
