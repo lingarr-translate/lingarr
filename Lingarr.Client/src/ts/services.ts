@@ -90,6 +90,7 @@ export interface ISettingService {
 
 export interface ISubtitleService {
     getSeasonSubtitles<T>(seasonId: number): Promise<T>
+    extractSubtitles<T>(mediaIds: number[], mediaType: MediaType): Promise<T>
 }
 
 export interface IVersionService {

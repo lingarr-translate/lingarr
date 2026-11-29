@@ -5,3 +5,8 @@ export interface ISubtitle {
     format: string
     caption: string
 }
+
+export interface IExtractSubtitlesResponse {
+    processed: number
+    extracted: number
+}

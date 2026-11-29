@@ -1,5 +1,5 @@
 import { AxiosError, AxiosResponse, AxiosStatic } from 'axios'
-import { ISubtitleService } from '@/ts'
+import { ISubtitleService, MediaType } from '@/ts'
 
 const service = (http: AxiosStatic, resource = '/api/subtitle'): ISubtitleService => ({
     getSeasonSubtitles<T>(seasonId: number): Promise<T> {
@@ -17,6 +17,18 @@ const service = (http: AxiosStatic, resource = '/api/subtitle'): ISubtitleServic
                     }
                 }
             )
+                .then((response: AxiosResponse<T>) => {
+                    resolve(response.data)
+                })
+                .catch((error: AxiosError) => {
+                    reject(error.response)
+                })
+        })
+    },
+
+    extractSubtitles<T>(mediaIds: number[], mediaType: MediaType): Promise<T> {
+        return new Promise((resolve, reject) => {
+            http.post(`${resource}/extract`, { mediaIds, mediaType })
                 .then((response: AxiosResponse<T>) => {
                     resolve(response.data)
                 })
