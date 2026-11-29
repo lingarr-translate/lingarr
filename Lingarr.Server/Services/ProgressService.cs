@@ -33,6 +33,8 @@ public class ProgressService : IProgressService
             translationRequest.CompletedAt,
             translationRequest.ErrorMessage,
             translationRequest.StackTrace,
+            translationRequest.ProofreadChangedLines,
+            translationRequest.ProofreadCheckedLines,
             Status = translationRequest.Status.GetDisplayName(),
             Progress = progress
         });
@@ -117,13 +119,15 @@ public class ProgressService : IProgressService
         int position,
         string source,
         string target,
-        string? service)
+        string? service,
+        bool fromProofreadJob)
     {
         var line = await _dbContext.TranslationRequestLines
             .Where(requestLine => requestLine.TranslationRequestId == request.Id && requestLine.Position == position)
             .OrderByDescending(requestLine => requestLine.Id)
             .FirstOrDefaultAsync();
 
+        var proofreadChanged = fromProofreadJob || (line != null && line.ProofreadChanged);
         if (line == null)
         {
             _dbContext.TranslationRequestLines.Add(new TranslationRequestLine
@@ -132,12 +136,14 @@ public class ProgressService : IProgressService
                 Position = position,
                 Source = source,
                 Target = target,
-                Service = service
+                Service = service,
+                ProofreadChanged = proofreadChanged
             });
         }
         else
         {
             line.Target = target;
+            line.ProofreadChanged = proofreadChanged;
             if (service != null)
             {
                 line.Service = service;
@@ -151,7 +157,8 @@ public class ProgressService : IProgressService
             Position = position,
             Source = source,
             Target = target,
-            Service = service
+            Service = service,
+            ProofreadChanged = proofreadChanged
         });
     }
 

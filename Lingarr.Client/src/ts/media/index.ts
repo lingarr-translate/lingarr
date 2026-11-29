@@ -44,6 +44,8 @@ export interface ITranslationRequest {
     errorMessage?: string | null
     stackTrace?: string | null
     createdAt?: string
+    proofreadChangedLines?: number
+    proofreadCheckedLines?: number
 }
 
 export interface ITranslationRequestDetail extends ITranslationRequest {
@@ -63,6 +65,7 @@ export interface ISubtitleLineComparison {
     source: string
     target: string
     service?: string | null
+    proofreadChanged?: boolean
 }
 
 export interface ILineTranslated {
@@ -79,6 +82,7 @@ export interface ILineProofread {
     source: string
     target: string
     service?: string | null
+    proofreadChanged: boolean
 }
 
 export interface IProofreadStatus {
@@ -105,8 +109,7 @@ export const PROOFREAD_LINE_ORIGIN = {
     MANUAL: 'Manual'
 } as const
 
-export type ProofreadLineOrigin =
-    (typeof PROOFREAD_LINE_ORIGIN)[keyof typeof PROOFREAD_LINE_ORIGIN]
+export type ProofreadLineOrigin = (typeof PROOFREAD_LINE_ORIGIN)[keyof typeof PROOFREAD_LINE_ORIGIN]
 
 export interface IActiveTranslation {
     mediaId: number | null
@@ -123,6 +126,8 @@ export interface IRequestProgress {
     completedAt?: string | null
     errorMessage?: string | null
     stackTrace?: string | null
+    proofreadChangedLines: number | null
+    proofreadCheckedLines: number | null
 }
 
 export interface IImage {

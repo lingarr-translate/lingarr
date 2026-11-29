@@ -39,14 +39,15 @@
         </div>
 
         <div class="w-full px-4">
-            <div class="hidden border-b border-accent font-bold md:grid md:grid-cols-12">
+            <div class="hidden border-b border-accent font-bold xl:grid xl:grid-cols-12">
                 <div class="col-span-4 px-4 py-2">Title</div>
                 <div class="col-span-1 px-4 py-2">Source</div>
                 <div class="col-span-1 px-4 py-2">Target</div>
                 <div class="col-span-1 px-4 py-2">Status</div>
-                <div class="px-4 py-2" :class="isSelectMode ? 'col-span-2' : 'col-span-3'">
+                <div class="px-4 py-2" :class="isSelectMode ? 'col-span-1' : 'col-span-2'">
                     Progress
                 </div>
+                <div class="col-span-1 px-4 py-2">Proofread</div>
                 <div class="col-span-1 px-4 py-2">Completed</div>
                 <div class="col-span-1"></div>
                 <div
@@ -60,20 +61,20 @@
             <div
                 v-for="item in translationRequests.items"
                 :key="item.id"
-                class="border-accent hover:bg-accent/5 flex flex-wrap items-center gap-x-3 gap-y-2 border-b py-3 transition-colors md:grid md:grid-cols-12 md:gap-0 md:py-0">
+                class="border-accent hover:bg-accent/5 flex flex-wrap items-center gap-x-3 gap-y-2 border-b py-3 transition-colors xl:grid xl:grid-cols-12 xl:gap-0 xl:py-0">
                 <div
-                    class="flex w-full min-w-0 items-center gap-2 md:col-span-4 md:w-auto md:px-4 md:py-2">
+                    class="flex w-full min-w-0 flex-wrap-reverse items-center gap-2 xl:col-span-4 xl:w-auto xl:flex-nowrap xl:px-4 xl:py-2">
                     <span
                         v-if="item.mediaType === MEDIA_TYPE.EPISODE"
                         v-show-title
-                        class="block min-w-0 flex-1 cursor-help"
+                        class="block min-w-0 grow cursor-help"
                         :title="item.title">
                         {{ item.title }}
                     </span>
-                    <span v-else class="min-w-0 flex-1 truncate" :title="item.title">
+                    <span v-else class="min-w-0 grow truncate" :title="item.title">
                         {{ item.title }}
                     </span>
-                    <span class="ml-auto flex flex-none items-center gap-2 md:hidden">
+                    <span class="ml-auto flex flex-none items-center gap-2 xl:hidden">
                         <TranslationAction
                             :item="item"
                             :on-action="(action) => handleAction(item, action)" />
@@ -87,26 +88,26 @@
                             @change="translationRequestStore.toggleSelect(item)" />
                     </span>
                 </div>
-                <div class="flex items-center md:col-span-1 md:px-4 md:py-2">
+                <div class="flex items-center xl:col-span-1 xl:px-4 xl:py-2">
                     <BadgeComponent classes="text-primary-content border-accent bg-secondary">
                         {{ item.sourceLanguage.toUpperCase() }}
                     </BadgeComponent>
                 </div>
-                <div class="flex items-center gap-2 md:col-span-1 md:px-4 md:py-2">
-                    <span class="text-primary-content/50 md:hidden">→</span>
+                <div class="flex items-center gap-2 xl:col-span-1 xl:px-4 xl:py-2">
+                    <span class="text-primary-content/50 xl:hidden">→</span>
                     <BadgeComponent classes="text-primary-content border-accent bg-secondary">
                         {{ item.targetLanguage.toUpperCase() }}
                     </BadgeComponent>
                 </div>
-                <div class="flex items-center md:col-span-1 md:px-4 md:py-2">
+                <div class="flex w-full items-center xl:col-span-1 xl:w-auto xl:px-4 xl:py-2">
                     <TranslationStatus :translation-status="item.status" />
                 </div>
                 <div
-                    class="items-center md:flex md:px-4 md:py-2"
+                    class="items-center xl:flex xl:px-4 xl:py-2"
                     :class="[
-                        isSelectMode ? 'md:col-span-2' : 'md:col-span-3',
+                        isSelectMode ? 'xl:col-span-1' : 'xl:col-span-2',
                         item.status === TRANSLATION_STATUS.INPROGRESS && item.progress
-                            ? 'flex w-full md:w-auto'
+                            ? 'flex w-full xl:w-auto'
                             : 'hidden'
                     ]">
                     <div
@@ -116,18 +117,29 @@
                     </div>
                 </div>
                 <div
-                    :class="item.completedAt ? 'flex' : 'hidden md:flex'"
-                    class="items-center gap-2 md:col-span-1 md:px-4 md:py-2">
+                    :class="item.proofreadCheckedLines ? 'flex' : 'hidden xl:flex'"
+                    class="w-full items-center gap-2 xl:col-span-1 xl:w-auto xl:px-4 xl:py-2">
+                    <ProofreadScore
+                        :changed-lines="item.proofreadChangedLines"
+                        :checked-lines="item.proofreadCheckedLines" />
+                    <span
+                        class="text-primary-content/50 text-xs font-semibold tracking-wide uppercase xl:hidden">
+                        Proofread
+                    </span>
+                </div>
+                <div
+                    :class="item.completedAt ? 'flex' : 'hidden xl:flex'"
+                    class="w-full items-center gap-2 xl:col-span-1 xl:w-auto xl:px-4 xl:py-2">
                     <TranslationCompletedAt
                         v-if="item.completedAt"
                         :completed-at="item.completedAt" />
                     <span
-                        class="text-primary-content/50 text-xs font-semibold tracking-wide uppercase md:hidden">
+                        class="text-primary-content/50 text-xs font-semibold tracking-wide uppercase xl:hidden">
                         Completed
                     </span>
                 </div>
                 <div
-                    class="hidden items-center justify-between md:col-span-1 md:flex md:justify-end md:py-2">
+                    class="hidden items-center justify-between xl:col-span-1 xl:flex xl:justify-end xl:py-2">
                     <div class="flex items-center justify-center gap-1">
                         <TranslationAction
                             :item="item"
@@ -136,7 +148,7 @@
                 </div>
                 <div
                     v-if="isSelectMode"
-                    class="hidden items-center justify-center py-2 md:col-span-1 md:flex md:px-4">
+                    class="hidden items-center justify-center py-2 xl:col-span-1 xl:flex xl:px-4">
                     <CheckboxComponent
                         :model-value="
                             translationRequestStore.selectedRequests.some(
@@ -179,6 +191,7 @@ import TranslationAction from '@/components/common/TranslationAction.vue'
 import TranslationCompletedAt from '@/components/common/TranslationCompletedAt.vue'
 import BadgeComponent from '@/components/common/BadgeComponent.vue'
 import CheckboxComponent from '@/components/common/CheckboxComponent.vue'
+import ProofreadScore from '@/components/common/ProofreadScore.vue'
 
 const signalR = useSignalR()
 const hubConnection = ref<Hub>()

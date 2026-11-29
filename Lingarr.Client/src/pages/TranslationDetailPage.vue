@@ -75,8 +75,7 @@
                             </summary>
                             <pre
                                 class="mt-2 rounded bg-black/30 p-3 text-xs break-all whitespace-pre-wrap text-red-300/80"
-                                >{{ detail.stackTrace }}</pre
-                            >
+                                >{{ detail.stackTrace }}</pre>
                         </details>
                     </div>
                     <div v-if="showProgress" class="flex items-center gap-3">
@@ -90,6 +89,11 @@
 
             <CardComponent v-if="reversedLines.length > 0" title="Translated Lines">
                 <template #content>
+                    <div class="mb-2 flex justify-end">
+                        <ToggleButton v-model="onlyChangedLines" size="small">
+                            <span class="text-sm">Only changed lines</span>
+                        </ToggleButton>
+                    </div>
                     <div class="border-accent hidden border-b font-bold md:grid md:grid-cols-12">
                         <div class="col-span-1 px-4 py-2 text-sm">#</div>
                         <div class="col-span-4 px-4 py-2 text-sm">Source</div>
@@ -98,7 +102,7 @@
                     </div>
                     <div class="max-h-96 overflow-y-auto">
                         <div
-                            v-for="line in reversedLines"
+                            v-for="line in visibleLines"
                             :key="line.position"
                             class="border-accent/30 grid grid-cols-1 gap-1 border-b transition-colors duration-500 last:border-b-0 md:grid-cols-12 md:gap-0"
                             :class="
@@ -244,6 +248,7 @@ import TranslationProgress from '@/components/common/TranslationProgress.vue'
 import BadgeComponent from '@/components/common/BadgeComponent.vue'
 import ButtonComponent from '@/components/common/ButtonComponent.vue'
 import CardComponent from '@/components/common/CardComponent.vue'
+import ToggleButton from '@/components/common/ToggleButton.vue'
 import TextAreaComponent from '@/components/common/TextAreaComponent.vue'
 import LoaderCircleIcon from '@/components/icons/LoaderCircleIcon.vue'
 import ArrowLeft from '@/components/icons/ArrowLeft.vue'
@@ -274,12 +279,19 @@ const hubConnection = ref<Hub>()
 const latestPosition = ref<number>(0)
 const proofreadState = reactive<Record<number, IProofreadLineState>>({})
 
+const onlyChangedLines = ref(false)
+
 const reversedLines = computed(() => (detail.value ? [...detail.value.lines].reverse() : []))
+
+const visibleLines = computed(() =>
+    onlyChangedLines.value
+        ? reversedLines.value.filter((line) => line.proofreadChanged)
+        : reversedLines.value
+)
 
 const editable = computed(
     () =>
-        detail.value?.status === TRANSLATION_STATUS.COMPLETED &&
-        !!detail.value?.translatedSubtitle
+        detail.value?.status === TRANSLATION_STATUS.COMPLETED && !!detail.value?.translatedSubtitle
 )
 
 const proofreadable = computed(() => editable.value && translationRequestStore.proofreadSupported)
@@ -332,6 +344,7 @@ const handleLineProofread = (line: ILineProofread) => {
         const target = detail.value.lines.find((entry) => entry.position === line.position)
         if (target) {
             target.target = line.target
+            target.proofreadChanged = line.proofreadChanged
             if (line.service) {
                 target.service = line.service
             }

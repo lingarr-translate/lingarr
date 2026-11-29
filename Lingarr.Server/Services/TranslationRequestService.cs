@@ -88,7 +88,8 @@ public class TranslationRequestService : ITranslationRequestService
                 Position = translationRequestLine.Position,
                 Source = translationRequestLine.Source,
                 Target = translationRequestLine.Target,
-                Service = translationRequestLine.Service
+                Service = translationRequestLine.Service,
+                ProofreadChanged = translationRequestLine.ProofreadChanged
             })
             .ToListAsync();
         
@@ -107,6 +108,8 @@ public class TranslationRequestService : ITranslationRequestService
             CompletedAt = request.CompletedAt,
             ErrorMessage = request.ErrorMessage,
             StackTrace = request.StackTrace,
+            ProofreadChangedLines = request.ProofreadChangedLines,
+            ProofreadCheckedLines = request.ProofreadCheckedLines,
             Progress = request.Status == TranslationStatus.Completed ? 100 : 0,
             CreatedAt = request.CreatedAt,
             UpdatedAt = request.UpdatedAt,
@@ -588,7 +591,8 @@ public class TranslationRequestService : ITranslationRequestService
             applyRequest.Position,
             sourceText,
             applyRequest.Target,
-            service);
+            service,
+            fromProofreadJob: false);
 
         await _subtitleService.WriteSubtitles(
             translationRequest.TranslatedSubtitle,
