@@ -13,6 +13,12 @@ import {
 } from '@/ts'
 import services from '@/services'
 
+function sameStatuses(left?: TranslationStatus[], right?: TranslationStatus[]) {
+    const current = left ?? []
+    const next = right ?? []
+    return current.length === next.length && current.every((status, index) => status === next[index])
+}
+
 export const useTranslationRequestStore = defineStore('translateRequest', {
     state: (): IUseTranslationRequestStore => ({
         activeTranslations: [],
@@ -44,8 +50,9 @@ export const useTranslationRequestStore = defineStore('translateRequest', {
     },
     actions: {
         async setFilter(filterVal: IFilter) {
+            const statusesChanged = !sameStatuses(this.filter.statuses, filterVal.statuses)
             this.filter =
-                filterVal.searchQuery !== this.filter.searchQuery
+                filterVal.searchQuery !== this.filter.searchQuery || statusesChanged
                     ? { ...filterVal, pageNumber: 1 }
                     : filterVal
             await this.fetch()
@@ -57,7 +64,8 @@ export const useTranslationRequestStore = defineStore('translateRequest', {
                 this.filter.pageNumber,
                 this.filter.searchQuery,
                 this.filter.sortBy,
-                this.filter.isAscending
+                this.filter.isAscending,
+                this.filter.statuses
             )
         },
         setActiveTranslations(activeTranslations: IActiveTranslation[]) {
