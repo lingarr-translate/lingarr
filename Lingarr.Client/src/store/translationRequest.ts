@@ -119,7 +119,11 @@ export const useTranslationRequestStore = defineStore('translateRequest', {
                             progress: requestProgress.progress,
                             completedAt: requestProgress.completedAt,
                             errorMessage: requestProgress.errorMessage ?? request.errorMessage,
-                            stackTrace: requestProgress.stackTrace ?? request.stackTrace
+                            stackTrace: requestProgress.stackTrace ?? request.stackTrace,
+                            proofreadChangedLines:
+                                requestProgress.proofreadChangedLines ?? undefined,
+                            proofreadCheckedLines:
+                                requestProgress.proofreadCheckedLines ?? undefined
                         }
                     }
                     return request

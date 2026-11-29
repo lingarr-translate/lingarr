@@ -34,5 +34,11 @@ public interface IProgressService
     /// Applies a proofread revision to the stored line for a position and broadcasts it via SignalR.
     /// The service that originally translated the line is preserved.
     /// </summary>
-    Task EmitProofreadLine(TranslationRequest request, int position, string source, string target, string? service);
+    Task EmitProofreadLine(
+        TranslationRequest request,
+        int position,
+        string source,
+        string target,
+        string? service,
+        bool fromProofreadJob);
 }

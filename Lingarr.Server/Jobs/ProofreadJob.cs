@@ -69,6 +69,7 @@ public class ProofreadJob
                 TranslationStatus.InProgress,
                 jobId);
             await _eventService.LogEvent(request.Id, TranslationStatus.InProgress, "Proofread started");
+            await ResetProofreadScore(request, cancellationToken);
             await _translationRequestService.UpdateActiveCount();
             await _progressService.Emit(request, 0);
 
@@ -101,6 +102,7 @@ public class ProofreadJob
                 .ToDictionary(group => group.Key, group => group.First());
 
             var revised = 0;
+            var checkedLines = 0;
             var total = translatedSubtitles.Count;
             var iteration = 0;
             var lastProgress = -1;
@@ -119,6 +121,7 @@ public class ProofreadJob
 
                     if (!string.IsNullOrWhiteSpace(sourceText) && !string.IsNullOrWhiteSpace(translatedText))
                     {
+                        checkedLines++;
                         var proofread = await proofreadService.ProofreadAsync(
                             sourceText,
                             translatedText,
@@ -137,7 +140,8 @@ public class ProofreadJob
                                 subtitle.Position,
                                 sourceText,
                                 proofread,
-                                proofreadEntry.Name);
+                                proofreadEntry.Name,
+                                fromProofreadJob: true);
                         }
                     }
                 }
@@ -158,7 +162,7 @@ public class ProofreadJob
             _logger.LogInformation("ProofreadJob completed and rewrote subtitle: |Green|{filePath}|/Green|",
                 request.TranslatedSubtitle);
 
-            await HandleCompletion(jobName, request, revised, total, cancellationToken);
+            await HandleCompletion(jobName, request, revised, checkedLines, cancellationToken);
         }
         catch (OperationCanceledException)
         {
@@ -179,18 +183,35 @@ public class ProofreadJob
         return stripSubtitleFormatting ? subtitle.PlaintextLines : subtitle.Lines;
     }
 
+    private async Task ResetProofreadScore(TranslationRequest translationRequest, CancellationToken cancellationToken)
+    {
+        translationRequest.ProofreadChangedLines = null;
+        translationRequest.ProofreadCheckedLines = null;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        await _dbContext.TranslationRequestLines
+            .Where(line => line.TranslationRequestId == translationRequest.Id && line.ProofreadChanged)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(line => line.ProofreadChanged, false)
+                    .SetProperty(line => line.UpdatedAt, DateTimeOffset.UtcNow),
+                cancellationToken);
+    }
+
     private async Task HandleCompletion(
         string jobName,
         TranslationRequest translationRequest,
         int revised,
-        int total,
+        int checkedLines,
         CancellationToken cancellationToken)
     {
         translationRequest.CompletedAt = DateTimeOffset.UtcNow;
         translationRequest.Status = TranslationStatus.Completed;
+        translationRequest.ProofreadChangedLines = revised;
+        translationRequest.ProofreadCheckedLines = checkedLines;
         await _dbContext.SaveChangesAsync(cancellationToken);
         await _eventService.LogEvent(translationRequest.Id, TranslationStatus.Completed,
-            $"Proofread completed, {revised} of {total} lines revised");
+            $"Proofread completed, {revised} of {checkedLines} lines revised");
         await _translationRequestService.UpdateActiveCount();
         await _progressService.Emit(translationRequest, 100);
         await _scheduleService.UpdateJobState(jobName, JobStatus.Succeeded.GetDisplayName());

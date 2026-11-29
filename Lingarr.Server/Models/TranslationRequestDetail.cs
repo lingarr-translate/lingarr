@@ -17,6 +17,8 @@ public class TranslationRequestDetail
     public DateTimeOffset? CompletedAt { get; set; }
     public string? ErrorMessage { get; set; }
     public string? StackTrace { get; set; }
+    public int? ProofreadChangedLines { get; set; }
+    public int? ProofreadCheckedLines { get; set; }
     public int Progress { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }

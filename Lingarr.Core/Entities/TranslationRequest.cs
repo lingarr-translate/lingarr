@@ -17,4 +17,6 @@ public class TranslationRequest : BaseEntity
     public DateTimeOffset? CompletedAt { get; set; }
     public string? ErrorMessage { get; set; }
     public string? StackTrace { get; set; }
+    public int? ProofreadChangedLines { get; set; }
+    public int? ProofreadCheckedLines { get; set; }
 }
