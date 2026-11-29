@@ -9,9 +9,3 @@ public class ExtractSubtitlesRequest
     [EnumDataType(typeof(MediaType))]
     public required MediaType MediaType { get; set; }
 }
-
-public class ExtractSubtitlesResponse
-{
-    public int Processed { get; set; }
-    public int Extracted { get; set; }
-}

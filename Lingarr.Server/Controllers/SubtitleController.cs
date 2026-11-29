@@ -1,11 +1,12 @@
 ﻿using Lingarr.Core.Data;
 using Lingarr.Core.Enum;
-using Lingarr.Core.Interfaces;
 using Lingarr.Server.Attributes;
 using Lingarr.Server.Interfaces.Services;
 using Lingarr.Server.Interfaces.Services.Subtitle;
 using Lingarr.Server.Models;
 using Lingarr.Server.Models.Api;
+using Lingarr.Server.Models.Extraction;
+using Lingarr.Server.Services.Subtitle;
 using Lingarr.Server.Models.FileSystem;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -20,15 +21,18 @@ public class SubtitleController : ControllerBase
     private readonly ISubtitleService _subtitleService;
     private readonly LingarrDbContext _dbContext;
     private readonly ISubtitleExtractionService _subtitleExtractionService;
+    private readonly IExtractionQueueService _extractionQueue;
 
     public SubtitleController(
         ISubtitleService subtitleService,
         LingarrDbContext dbContext,
-        ISubtitleExtractionService subtitleExtractionService)
+        ISubtitleExtractionService subtitleExtractionService,
+        IExtractionQueueService extractionQueue)
     {
         _subtitleService = subtitleService;
         _dbContext = dbContext;
         _subtitleExtractionService = subtitleExtractionService;
+        _extractionQueue = extractionQueue;
     }
 
     /// <summary>
@@ -56,14 +60,15 @@ public class SubtitleController : ControllerBase
     }
 
     /// <summary>
-    /// Extracts embedded text subtitles from the video files of the given movies or episodes,
-    /// so they can be picked as a source for a manual translation.
+    /// Queues the extraction of embedded text subtitles for the given movies or episodes. The
+    /// extractions run one at a time in the background; follow them with <see cref="GetExtractionQueue"/>
+    /// or the ExtractionUpdated event in the Extraction group of the JobProgress hub.
     /// </summary>
     /// <param name="request">The ids of the movies or episodes and their media type.</param>
-    /// <returns>Returns an HTTP 200 OK response with how many media items were processed and how many
-    /// had subtitles written, HTTP 400 for an unsupported media type, or HTTP 409 when ffmpeg is not installed.</returns>
+    /// <returns>Returns an HTTP 202 Accepted response with how many items were queued and how many
+    /// were already queued, HTTP 400 for an unsupported media type, or HTTP 409 when ffmpeg is not installed.</returns>
     [HttpPost("extract")]
-    public async Task<ActionResult<ExtractSubtitlesResponse>> ExtractSubtitles(
+    public async Task<ActionResult<ExtractionEnqueueResult>> ExtractSubtitles(
         [FromBody] ExtractSubtitlesRequest request,
         CancellationToken cancellationToken)
     {
@@ -77,27 +82,51 @@ public class SubtitleController : ControllerBase
             return Conflict("ffmpeg is not installed. Enable subtitle extraction in the settings first.");
         }
 
-        List<IMedia> media = request.MediaType == MediaType.Movie
-            ? (await _dbContext.Movies.Where(movie => request.MediaIds.Contains(movie.Id)).ToListAsync(cancellationToken))
-                .Cast<IMedia>().ToList()
-            : (await _dbContext.Episodes.Where(episode => request.MediaIds.Contains(episode.Id)).ToListAsync(cancellationToken))
-                .Cast<IMedia>().ToList();
-
-        var response = new ExtractSubtitlesResponse();
-        foreach (var item in media)
+        List<(int Id, string Title)> media;
+        if (request.MediaType == MediaType.Movie)
         {
-            if (string.IsNullOrEmpty(item.Path) || string.IsNullOrEmpty(item.FileName))
-            {
-                continue;
-            }
-
-            response.Processed++;
-            if (await _subtitleExtractionService.ExtractSubtitles(item.Path, item.FileName, cancellationToken))
-            {
-                response.Extracted++;
-            }
+            var movies = await _dbContext.Movies
+                .Where(movie => request.MediaIds.Contains(movie.Id))
+                .Select(movie => new { movie.Id, movie.Title, movie.Path, movie.FileName })
+                .ToListAsync(cancellationToken);
+            media = movies
+                .Where(movie => !string.IsNullOrEmpty(movie.Path) && !string.IsNullOrEmpty(movie.FileName))
+                .Select(movie => (movie.Id, movie.Title))
+                .ToList();
+        }
+        else
+        {
+            var episodes = await _dbContext.Episodes
+                .Include(episode => episode.Season).ThenInclude(season => season.Show)
+                .Where(episode => request.MediaIds.Contains(episode.Id))
+                .ToListAsync(cancellationToken);
+            media = episodes
+                .Where(episode => !string.IsNullOrEmpty(episode.Path) && !string.IsNullOrEmpty(episode.FileName))
+                .OrderBy(episode => episode.Season.SeasonNumber).ThenBy(episode => episode.EpisodeNumber)
+                .Select(episode => (episode.Id, EpisodeTitle.Format(episode)))
+                .ToList();
         }
 
-        return Ok(response);
+        var result = await _extractionQueue.Enqueue(request.MediaType, media);
+        return Accepted(result);
+    }
+
+    /// <summary>
+    /// Lists the queued and running subtitle extractions, and the ones that finished in the last hour.
+    /// </summary>
+    [HttpGet("extract/queue")]
+    public ActionResult<ExtractionQueueSnapshot> GetExtractionQueue()
+    {
+        return Ok(_extractionQueue.GetSnapshot());
+    }
+
+    /// <summary>
+    /// Cancels a queued or running subtitle extraction.
+    /// </summary>
+    /// <returns>Returns HTTP 204 No Content, or HTTP 404 Not Found when the item is not queued or running.</returns>
+    [HttpDelete("extract/{mediaType}/{mediaId:int}")]
+    public async Task<IActionResult> CancelExtraction(MediaType mediaType, int mediaId)
+    {
+        return await _extractionQueue.Cancel(mediaType, mediaId) ? NoContent() : NotFound();
     }
 }

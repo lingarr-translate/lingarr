@@ -55,6 +55,8 @@
                 </div>
             </div>
         </div>
+
+        <ExtractionQueue />
     </div>
 </template>
 
@@ -66,6 +68,7 @@ import { useSignalR } from '@/composables/useSignalR'
 import { useScheduleStore } from '@/store/schedule'
 import ReloadComponent from '@/components/common/ReloadComponent.vue'
 import TriggerJob from '@/components/common/TriggerJob.vue'
+import ExtractionQueue from '@/components/features/settings/ExtractionQueue.vue'
 
 const scheduleStore = useScheduleStore()
 const signalR = useSignalR()
