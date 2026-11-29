@@ -193,6 +193,41 @@ public class TranslationRequestServiceBulkTests : IDisposable
         Assert.Equal("ro", translationRequest.TargetLanguage);
     }
 
+    [Fact]
+    public async Task GetTranslationRequests_Statuses_ReturnsOnlyThoseStatuses()
+    {
+        await _dbContext.TranslationRequests.AddRangeAsync(
+            new TranslationRequest
+            {
+                Title = "Pending one",
+                SourceLanguage = "en",
+                TargetLanguage = "es",
+                MediaType = MediaType.Movie,
+                Status = TranslationStatus.Pending
+            },
+            new TranslationRequest
+            {
+                Title = "Failed one",
+                SourceLanguage = "en",
+                TargetLanguage = "es",
+                MediaType = MediaType.Movie,
+                Status = TranslationStatus.Failed
+            });
+        await _dbContext.SaveChangesAsync();
+
+        var page = await _translationRequestService.GetTranslationRequests(
+            null,
+            "CreatedAt",
+            true,
+            1,
+            20,
+            [TranslationStatus.Failed]);
+
+        var item = Assert.Single(page.Items);
+        Assert.Equal(TranslationStatus.Failed, item.Status);
+        Assert.Equal(1, page.TotalCount);
+    }
+
     private async Task<Movie> CreateTestMovie()
     {
         var movie = new Movie

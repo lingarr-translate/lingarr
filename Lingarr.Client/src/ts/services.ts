@@ -16,6 +16,7 @@ import {
     IPluginStatus,
     IProofreadLineApplyRequest,
     IProofreadLineRequest,
+    type TranslationStatus,
     ICreateTranslationServiceRequest,
     IReorderTranslationServicesRequest,
     ISetTranslationServiceSettingRequest,
@@ -121,7 +122,8 @@ export interface ITranslationRequestService {
         pageNumber: number,
         searchQuery: string,
         sortBy: string,
-        ascending: boolean
+        ascending: boolean,
+        statuses?: TranslationStatus[]
     ): Promise<T>
     cancel<T>(translationRequest: ITranslationRequest): Promise<T>
     remove<T>(translationRequest: ITranslationRequest): Promise<T>

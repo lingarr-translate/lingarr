@@ -17,6 +17,13 @@
                     {{ isSelectMode ? 'Cancel' : 'Select' }}
                 </button>
                 <div class="flex flex-wrap items-center gap-2">
+                    <SelectComponent
+                        class="w-full md:w-44"
+                        size="sm"
+                        placeholder="All statuses"
+                        :options="statusOptions"
+                        :selected="statusValue"
+                        @update:selected="onStatusChange" />
                     <SortControls
                         v-model="filter"
                         :options="[
@@ -168,15 +175,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, ComputedRef, computed } from 'vue'
+import { ref, onMounted, onUnmounted, ComputedRef, computed, type WritableComputedRef } from 'vue'
 import {
     Hub,
     IFilter,
     IPagedResult,
+    ISelectOption,
     ITranslationRequest,
     MEDIA_TYPE,
     TRANSLATION_ACTIONS,
-    TRANSLATION_STATUS
+    TRANSLATION_STATUS,
+    type TranslationStatus as RequestStatus
 } from '@/ts'
 import useTranslationRequestStore from '@/store/translationRequest'
 import { useSignalR } from '@/composables/useSignalR'
@@ -192,6 +201,7 @@ import TranslationCompletedAt from '@/components/common/TranslationCompletedAt.v
 import BadgeComponent from '@/components/common/BadgeComponent.vue'
 import CheckboxComponent from '@/components/common/CheckboxComponent.vue'
 import ProofreadScore from '@/components/common/ProofreadScore.vue'
+import SelectComponent from '@/components/common/SelectComponent.vue'
 
 const signalR = useSignalR()
 const hubConnection = ref<Hub>()
@@ -201,12 +211,31 @@ const translationRequests: ComputedRef<IPagedResult<ITranslationRequest>> = comp
     () => translationRequestStore.getTranslationRequests
 )
 
-const filter: ComputedRef<IFilter> = computed({
+const filter: WritableComputedRef<IFilter> = computed({
     get: () => translationRequestStore.filter,
     set: useDebounce((value: IFilter) => {
         translationRequestStore.setFilter(value)
     }, 300)
 })
+
+const statusOptions: ISelectOption[] = [
+    { label: 'All statuses', value: '' },
+    { label: 'Pending', value: TRANSLATION_STATUS.PENDING },
+    { label: 'In progress', value: TRANSLATION_STATUS.INPROGRESS },
+    { label: 'Completed', value: TRANSLATION_STATUS.COMPLETED },
+    { label: 'Failed', value: TRANSLATION_STATUS.FAILED },
+    { label: 'Cancelled', value: TRANSLATION_STATUS.CANCELLED },
+    { label: 'Interrupted', value: TRANSLATION_STATUS.INTERRUPTED }
+]
+
+const statusValue = computed(() => translationRequestStore.filter.statuses?.[0] ?? '')
+
+const onStatusChange = async (value: string) => {
+    await translationRequestStore.setFilter({
+        ...translationRequestStore.filter,
+        statuses: value ? [value as RequestStatus] : []
+    })
+}
 
 async function handleAction(translationRequest: ITranslationRequest, action: TRANSLATION_ACTIONS) {
     switch (action) {
