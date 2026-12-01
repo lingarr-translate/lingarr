@@ -11,14 +11,14 @@
         <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
         <PackageVersion Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="10.0.14" />
         <PackageVersion Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
-        <PackageVersion Include="Swashbuckle.AspNetCore" Version="9.0.6" />
+        <PackageVersion Include="Swashbuckle.AspNetCore" Version="11.0.1" />
         <!-- EF Core -->
         <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.14" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
-        <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.14" />
+        <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.0" />
         <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
         <PackageVersion Include="Microting.EntityFrameworkCore.MySql" Version="10.0.14" />
         <!-- FluentMigrator -->
@@ -29,9 +29,9 @@
         <PackageVersion Include="FluentMigrator.Runner.Postgres" Version="8.0.1" />
         <PackageVersion Include="FluentMigrator.Runner.SQLite" Version="8.0.1" />
         <!-- Database -->
-        <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.14" />
-        <PackageVersion Include="MySqlConnector" Version="2.6.2" />
-        <PackageVersion Include="Npgsql" Version="10.0.3" />
+        <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+        <PackageVersion Include="MySqlConnector" Version="3.0.0" />
+        <PackageVersion Include="Npgsql" Version="11.0.0" />
         <!-- Hangfire -->
         <PackageVersion Include="Hangfire" Version="1.8.25" />
         <PackageVersion Include="Hangfire.MemoryStorage" Version="1.8.1.2" />
@@ -39,14 +39,14 @@
         <PackageVersion Include="Hangfire.PostgreSql" Version="1.21.1" />
         <PackageVersion Include="Hangfire.Storage.SQLite" Version="0.4.3" />
         <!-- Translation -->
-        <PackageVersion Include="DeepL.net" Version="1.22.1" />
+        <PackageVersion Include="DeepL.net" Version="2.0.0" />
         <PackageVersion Include="GTranslate" Version="2.4.0" />
         <!-- Subtitle extraction -->
         <PackageVersion Include="SharpCompress" Version="0.50.8" />
         <!-- Testing -->
         <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-        <PackageVersion Include="xunit.v3" Version="3.2.2" />
-        <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+        <PackageVersion Include="xunit.v3" Version="4.0.3" />
+        <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
         <PackageVersion Include="Moq" Version="4.21.0" />
         <PackageVersion Include="Testcontainers" Version="4.16.0" />
         <PackageVersion Include="Testcontainers.MySql" Version="4.16.0" />
