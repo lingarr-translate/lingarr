@@ -25,7 +25,7 @@
         "@tailwindcss/vite": "^4.3.3",
         "@types/node": "^26.6.5",
         "@vitejs/plugin-vue": "^6.0.10",
-        "oxfmt": "^0.74.0",
+        "oxfmt": "^0.80.0",
         "oxlint": "^1.89.0",
         "tailwindcss": "^4.3.3",
         "typescript": "^6.0.3",
@@ -33,7 +33,7 @@
         "vue-tsc": "3.3.11"
     },
     "optionalDependencies": {
-        "@oxfmt/binding-win32-x64-msvc": "^0.74.0",
-        "@oxfmt/binding-linux-x64-gnu": "^0.74.0"
+        "@oxfmt/binding-win32-x64-msvc": "^0.80.0",
+        "@oxfmt/binding-linux-x64-gnu": "^0.80.0"
     }
 }
