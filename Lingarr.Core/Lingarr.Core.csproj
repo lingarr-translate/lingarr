@@ -12,6 +12,7 @@
       <PackageReference Include="EFCore.NamingConventions" />
       <PackageReference Include="Microsoft.EntityFrameworkCore" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+      <PackageReference Include="Npgsql" />
       <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
       <PackageReference Include="Microting.EntityFrameworkCore.MySql" />
     </ItemGroup>
