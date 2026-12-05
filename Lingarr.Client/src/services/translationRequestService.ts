@@ -1,5 +1,10 @@
 import { AxiosError, AxiosResponse, AxiosStatic } from 'axios'
-import { IProofreadLineApplyRequest, ITranslationRequest, ITranslationRequestService } from '@/ts'
+import {
+    IProofreadLineApplyRequest,
+    ITranslationRequest,
+    ITranslationRequestService,
+    TranslationStatus
+} from '@/ts'
 
 const service = (
     http: AxiosStatic,
@@ -31,7 +36,8 @@ const service = (
         pageNumber: number,
         searchQuery: string,
         orderBy: string,
-        ascending: boolean
+        ascending: boolean,
+        statuses?: TranslationStatus[]
     ): Promise<T> {
         return new Promise((resolve, reject) => {
             http.get(
@@ -39,7 +45,8 @@ const service = (
                     pageNumber: pageNumber,
                     searchQuery: searchQuery,
                     orderBy: orderBy,
-                    ascending: ascending
+                    ascending: ascending,
+                    ...(statuses && statuses.length > 0 ? { statuses } : {})
                 })
             )
                 .then((response: AxiosResponse<T>) => {

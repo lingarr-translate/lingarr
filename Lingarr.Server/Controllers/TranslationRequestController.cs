@@ -1,4 +1,5 @@
 ﻿using Lingarr.Core.Entities;
+using Lingarr.Core.Enum;
 using Lingarr.Server.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using Lingarr.Server.Interfaces.Services;
@@ -61,6 +62,7 @@ public class TranslationRequestController : ControllerBase
     /// <param name="ascending">Sort direction; true for ascending, false for descending</param>
     /// <param name="pageSize">Number of items per page</param>
     /// <param name="pageNumber">Page number to retrieve</param>
+    /// <param name="statuses">Optional statuses to include. Omit to return every status.</param>
     /// <response code="200">Returns the paginated list of translation requests</response>
     /// <response code="500">If there was an error checking for updates</response>
     /// <returns>ActionResult containing the paginated list of translation requests</returns>
@@ -70,14 +72,16 @@ public class TranslationRequestController : ControllerBase
         string? orderBy,
         bool ascending = true,
         int pageSize = 20,
-        int pageNumber = 1)
+        int pageNumber = 1,
+        [FromQuery] List<TranslationStatus>? statuses = null)
     {
         var value = await _translationRequestService.GetTranslationRequests(
             searchQuery,
             orderBy,
             ascending,
             pageNumber,
-            pageSize);
+            pageSize,
+            statuses);
 
         return Ok(value);
     }
