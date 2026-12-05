@@ -12,6 +12,8 @@ using Lingarr.Core.Configuration;
 using Lingarr.Core.Data;
 using Lingarr.Core.Logging;
 using Lingarr.Server.Filters;
+using Lingarr.Server.Jobs;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Lingarr.Server.Interfaces.Providers;
 using Lingarr.Server.Interfaces.Services;
 using Lingarr.Server.Interfaces.Services.Integration;
@@ -183,6 +185,9 @@ public static class ServiceCollectionExtensions
             Environment.GetEnvironmentVariable("FFMPEG_PATH") ?? "/app/config/ffmpeg"));
         builder.Services.AddSingleton<SubtitleStreamLanguageService>();
         builder.Services.AddScoped<ISubtitleExtractionService, SubtitleExtractionService>();
+        builder.Services.AddScoped<ISubtitleExtractionRunner, SubtitleExtractionRunner>();
+        builder.Services.AddSingleton<IExtractionQueueService, ExtractionQueueService>();
+        builder.Services.TryAddSingleton(TimeProvider.System);
         
         // Register translate services
         builder.Services.AddScoped<ITranslationServiceFactory, TranslationFactory>();
@@ -219,6 +224,7 @@ public static class ServiceCollectionExtensions
 
         // Added startup service to validate new settings
         builder.Services.AddHostedService<StartupService>();
+        builder.Services.AddHostedService<ExtractionQueueRestoreService>();
 
         builder.Services.AddTransient<PathConversionService>();
         builder.Services.AddScoped<IStatisticsService, StatisticsService>();
@@ -255,6 +261,15 @@ public static class ServiceCollectionExtensions
                 int.TryParse(Environment.GetEnvironmentVariable("MAX_CONCURRENT_JOBS"), out var maxConcurrentJobs)
                     ? maxConcurrentJobs
                     : 1;
+        });
+
+        // Manual subtitle extractions get their own single worker: they run one at a time, so
+        // ffmpeg reads one video at a time, and they never take the worker translations use.
+        builder.Services.AddHangfireServer(options =>
+        {
+            options.ServerName = $"{Environment.MachineName}-extraction";
+            options.Queues = [ExtractionJob.QueueName];
+            options.WorkerCount = 1;
         });
 
         builder.Services.AddHangfire(configuration =>

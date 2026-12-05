@@ -2,6 +2,8 @@ import {
     ILanguage,
     ISettings,
     ISubtitle,
+    IExtractionEnqueueResult,
+    IExtractionQueueSnapshot,
     ITranslationRequest,
     MediaType,
     IOnboardingRequest,
@@ -90,6 +92,9 @@ export interface ISettingService {
 
 export interface ISubtitleService {
     getSeasonSubtitles<T>(seasonId: number): Promise<T>
+    extractSubtitles(mediaIds: number[], mediaType: MediaType): Promise<IExtractionEnqueueResult>
+    getExtractionQueue(): Promise<IExtractionQueueSnapshot>
+    cancelExtraction(mediaType: MediaType, mediaId: number): Promise<void>
 }
 
 export interface IVersionService {
