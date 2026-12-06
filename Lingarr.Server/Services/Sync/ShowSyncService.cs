@@ -41,8 +41,7 @@ public class ShowSyncService : IShowSyncService
 
             foreach (var season in show.Seasons)
             {
-                var seasonEntity = await _seasonSync.SyncSeason(showEntity, show, season, defaultInclude);
-                await _episodeSync.SyncEpisodes(show, seasonEntity, defaultInclude, excludeUnmonitoredEpisodes);
+                await SyncSeason(showEntity, show, season, excludeUnmonitoredEpisodes);
             }
 
             processedCount++;
@@ -66,14 +65,23 @@ public class ShowSyncService : IShowSyncService
 
         foreach (var season in show.Seasons)
         {
-            var seasonEntity = await _seasonSync.SyncSeason(showEntity, show, season, defaultInclude);
-            await _episodeSync.SyncEpisodes(show, seasonEntity, defaultInclude, excludeUnmonitoredEpisodes);
+            await SyncSeason(showEntity, show, season, excludeUnmonitoredEpisodes);
         }
 
         await _dbContext.SaveChangesAsync();
         _logger.LogInformation("Synced a single show");
 
         return showEntity;
+    }
+
+    /// <summary>
+    /// Synchronizes a season and its episodes. New seasons take the show's include setting and new episodes
+    /// take the season's, so including or excluding a show also applies to what Sonarr imports later.
+    /// </summary>
+    private async Task SyncSeason(Show showEntity, SonarrShow show, SonarrSeason season, bool excludeUnmonitoredEpisodes)
+    {
+        var seasonEntity = await _seasonSync.SyncSeason(showEntity, show, season, showEntity.IncludeInTranslation);
+        await _episodeSync.SyncEpisodes(show, seasonEntity, seasonEntity.IncludeInTranslation, excludeUnmonitoredEpisodes);
     }
 
     /// <inheritdoc />
