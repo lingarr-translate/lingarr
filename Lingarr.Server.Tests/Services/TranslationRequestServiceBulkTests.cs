@@ -193,6 +193,33 @@ public class TranslationRequestServiceBulkTests : IDisposable
         Assert.Equal("ro", translationRequest.TargetLanguage);
     }
 
+    [Fact]
+    public async Task GetTranslationRequestIds_WithSearch_ReturnsOnlyMatchingRequests()
+    {
+        var matching = new TranslationRequest
+        {
+            Title = "Alpha Movie",
+            SourceLanguage = "en",
+            TargetLanguage = "es",
+            MediaType = MediaType.Movie,
+            Status = TranslationStatus.Failed
+        };
+        var other = new TranslationRequest
+        {
+            Title = "Beta Movie",
+            SourceLanguage = "en",
+            TargetLanguage = "es",
+            MediaType = MediaType.Movie,
+            Status = TranslationStatus.Completed
+        };
+        await _dbContext.TranslationRequests.AddRangeAsync(matching, other);
+        await _dbContext.SaveChangesAsync();
+
+        var ids = await _translationRequestService.GetTranslationRequestIds("alpha");
+
+        Assert.Equal([matching.Id], ids);
+    }
+
     private async Task<Movie> CreateTestMovie()
     {
         var movie = new Movie

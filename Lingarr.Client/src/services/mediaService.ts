@@ -48,6 +48,28 @@ const service = (http: AxiosStatic, resource = '/api/media'): IMediaService => (
                 })
         })
     },
+    movieIds(searchQuery: string): Promise<number[]> {
+        return new Promise((resolve, reject) => {
+            http.get(`${resource}/movies/ids`.addParams({ searchQuery: searchQuery }))
+                .then((response: AxiosResponse<number[]>) => {
+                    resolve(response.data)
+                })
+                .catch((error: AxiosError) => {
+                    reject(error.response)
+                })
+        })
+    },
+    showIds(searchQuery: string): Promise<number[]> {
+        return new Promise((resolve, reject) => {
+            http.get(`${resource}/shows/ids`.addParams({ searchQuery: searchQuery }))
+                .then((response: AxiosResponse<number[]>) => {
+                    resolve(response.data)
+                })
+                .catch((error: AxiosError) => {
+                    reject(error.response)
+                })
+        })
+    },
     include<T>(mediaType: MediaType, id: number, include: boolean): Promise<T> {
         return new Promise((resolve, reject) => {
             http.post(`${resource}/include`, {

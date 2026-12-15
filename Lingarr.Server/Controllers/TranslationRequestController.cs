@@ -83,6 +83,20 @@ public class TranslationRequestController : ControllerBase
     }
 
     /// <summary>
+    /// Retrieves the ids of every translation request matching the search query, for select-all.
+    /// </summary>
+    /// <param name="searchQuery">Optional search term to filter requests by title</param>
+    /// <response code="200">Returns the matching translation request ids</response>
+    /// <response code="500">If there was an error checking for updates</response>
+    /// <returns>ActionResult containing the matching translation request ids</returns>
+    [HttpGet("requests/ids")]
+    public async Task<ActionResult<List<int>>> GetTranslationRequestIds(string? searchQuery)
+    {
+        var value = await _translationRequestService.GetTranslationRequestIds(searchQuery);
+        return Ok(value);
+    }
+
+    /// <summary>
     /// Cancels an existing translation request
     /// </summary>
     /// <param name="cancelRequest">The translation request to cancel</param>

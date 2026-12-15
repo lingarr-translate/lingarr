@@ -28,8 +28,7 @@ export const useTranslationRequestStore = defineStore('translateRequest', {
             isAscending: true,
             pageNumber: 1
         },
-        selectedRequests: [] as ITranslationRequest[],
-        selectAll: false,
+        selectedIds: [],
         proofreadSupported: false
     }),
     getters: {
@@ -39,11 +38,18 @@ export const useTranslationRequestStore = defineStore('translateRequest', {
             return this.translationRequests
         },
         getFilter: (state: IUseTranslationRequestStore): IFilter => state.filter,
-        getSelectedRequests: (state: IUseTranslationRequestStore): ITranslationRequest[] =>
-            state.selectedRequests
+        isPageSelected(): boolean {
+            return (
+                this.translationRequests.items.length > 0 &&
+                this.translationRequests.items.every((item) => this.selectedIds.includes(item.id))
+            )
+        }
     },
     actions: {
         async setFilter(filterVal: IFilter) {
+            if (filterVal.searchQuery !== this.filter.searchQuery) {
+                this.clearSelection()
+            }
             this.filter =
                 filterVal.searchQuery !== this.filter.searchQuery
                     ? { ...filterVal, pageNumber: 1 }
@@ -70,7 +76,7 @@ export const useTranslationRequestStore = defineStore('translateRequest', {
         async cancel(translationRequest: ITranslationRequest) {
             await services.translationRequest.cancel<string>(translationRequest)
         },
-        async remove(translationRequest: ITranslationRequest) {
+        async remove(translationRequest: Pick<ITranslationRequest, 'id'>) {
             await services.translationRequest.remove<string>(translationRequest).finally(() => {
                 this.translationRequests.items = this.translationRequests.items.filter(
                     (request) => request.id !== translationRequest.id
@@ -131,26 +137,23 @@ export const useTranslationRequestStore = defineStore('translateRequest', {
             )
         },
         clearSelection() {
-            this.selectedRequests = []
-            this.selectAll = false
+            this.selectedIds = []
         },
         toggleSelectAll() {
-            this.selectAll = !this.selectAll
-            if (this.selectAll) {
-                this.selectedRequests = [...this.translationRequests.items]
+            const pageIds = this.translationRequests.items.map((item) => item.id)
+            if (this.isPageSelected) {
+                this.selectedIds = this.selectedIds.filter((id) => !pageIds.includes(id))
             } else {
-                this.selectedRequests = []
+                this.selectedIds = [...new Set([...this.selectedIds, ...pageIds])]
             }
         },
-
+        async selectAllMatching() {
+            this.selectedIds = await services.translationRequest.requestIds(this.filter.searchQuery)
+        },
         toggleSelect(request: ITranslationRequest) {
-            const index = this.selectedRequests.findIndex((r) => r.id === request.id)
-            if (index === -1) {
-                this.selectedRequests.push(request)
-            } else {
-                this.selectedRequests.splice(index, 1)
-            }
-            this.selectAll = this.selectedRequests.length === this.translationRequests.items.length
+            this.selectedIds = this.selectedIds.includes(request.id)
+                ? this.selectedIds.filter((id) => id !== request.id)
+                : [...this.selectedIds, request.id]
         }
     }
 })

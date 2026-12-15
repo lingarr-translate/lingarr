@@ -70,6 +70,13 @@ public interface ITranslationRequestService
         int pageSize);
 
     /// <summary>
+    /// Retrieves the ids of every translation request whose title matches the same search as <see cref="GetTranslationRequests"/>.
+    /// </summary>
+    /// <param name="searchQuery">Optional title search</param>
+    /// <returns>The matching translation request ids</returns>
+    Task<List<int>> GetTranslationRequestIds(string? searchQuery);
+
+    /// <summary>
     /// Removes an existing translation request and its associated background job.
     /// </summary>
     /// <param name="cancelRequest">The translation request to remove</param>

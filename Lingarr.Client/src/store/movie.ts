@@ -16,12 +16,17 @@ export const useMovieStore = defineStore('movie', {
             isAscending: true,
             pageNumber: 1
         },
-        selectedMovies: [],
-        selectAll: false,
+        selectedIds: [],
         includeSummary: { included: 0, total: 0 }
     }),
     getters: {
         getFilter: (state: IUseMovieStore): IFilter => state.filter,
+        isPageSelected(): boolean {
+            return (
+                this.movies.items.length > 0 &&
+                this.movies.items.every((item) => this.selectedIds.includes(item.id))
+            )
+        },
         get(): IPagedResult<IMovie> {
             this.movies.items = this.movies.items?.map((item) => {
                 return {
@@ -36,6 +41,9 @@ export const useMovieStore = defineStore('movie', {
     },
     actions: {
         async setFilter(filterVal: IFilter) {
+            if (filterVal.searchQuery !== this.filter.searchQuery) {
+                this.clearSelection()
+            }
             this.filter =
                 filterVal.searchQuery !== this.filter.searchQuery
                     ? { ...filterVal, pageNumber: 1 }
@@ -66,26 +74,23 @@ export const useMovieStore = defineStore('movie', {
             await services.media.threshold(type, id, hours)
         },
         clearSelection() {
-            this.selectedMovies = []
-            this.selectAll = false
+            this.selectedIds = []
         },
         toggleSelectAll() {
-            if (this.selectAll) {
-                this.selectedMovies = []
-                this.selectAll = false
+            const pageIds = this.movies.items.map((item) => item.id)
+            if (this.isPageSelected) {
+                this.selectedIds = this.selectedIds.filter((id) => !pageIds.includes(id))
             } else {
-                this.selectedMovies = [...this.movies.items]
-                this.selectAll = true
+                this.selectedIds = [...new Set([...this.selectedIds, ...pageIds])]
             }
         },
+        async selectAllMatching() {
+            this.selectedIds = await services.media.movieIds(this.filter.searchQuery)
+        },
         toggleSelect(movie: IMovie) {
-            const index = this.selectedMovies.findIndex((m) => m.id === movie.id)
-            if (index === -1) {
-                this.selectedMovies.push(movie)
-            } else {
-                this.selectedMovies.splice(index, 1)
-            }
-            this.selectAll = this.selectedMovies.length === this.movies.items.length
+            this.selectedIds = this.selectedIds.includes(movie.id)
+                ? this.selectedIds.filter((id) => id !== movie.id)
+                : [...this.selectedIds, movie.id]
         }
     }
 })

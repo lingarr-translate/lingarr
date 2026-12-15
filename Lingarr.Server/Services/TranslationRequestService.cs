@@ -426,6 +426,18 @@ public class TranslationRequestService : ITranslationRequestService
     }
 
     /// <inheritdoc />
+    public async Task<List<int>> GetTranslationRequestIds(string? searchQuery)
+    {
+        var query = _dbContext.TranslationRequests.AsQueryable();
+        if (!string.IsNullOrEmpty(searchQuery))
+        {
+            query = query.Where(translationRequest => translationRequest.Title.ToLower().Contains(searchQuery.ToLower()));
+        }
+
+        return await query.Select(translationRequest => translationRequest.Id).ToListAsync();
+    }
+
+    /// <inheritdoc />
     public async Task<string?> RetryTranslationRequest(TranslationRequest retryRequest)
     {
         var translationRequest = await _dbContext.TranslationRequests.FirstOrDefaultAsync(

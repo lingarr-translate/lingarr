@@ -271,6 +271,30 @@ public class MediaService : IMediaService
     }
     
     /// <inheritdoc />
+    public Task<List<int>> GetMovieIds(string? searchQuery)
+    {
+        var query = _dbContext.Movies.AsQueryable();
+        if (!string.IsNullOrEmpty(searchQuery))
+        {
+            query = query.Where(m => m.Title.ToLower().Contains(searchQuery.ToLower()));
+        }
+
+        return query.Select(m => m.Id).ToListAsync();
+    }
+
+    /// <inheritdoc />
+    public Task<List<int>> GetShowIds(string? searchQuery)
+    {
+        var query = _dbContext.Shows.AsQueryable();
+        if (!string.IsNullOrEmpty(searchQuery))
+        {
+            query = query.Where(s => s.Title.ToLower().Contains(searchQuery.ToLower()));
+        }
+
+        return query.Select(s => s.Id).ToListAsync();
+    }
+
+    /// <inheritdoc />
     public async Task<bool> SetInclude(
         MediaType mediaType,
         int id,

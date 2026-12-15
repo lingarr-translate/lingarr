@@ -16,16 +16,24 @@ export const useShowStore = defineStore('show', {
             isAscending: true,
             pageNumber: 1
         },
-        selectedShows: [],
-        selectAll: false,
+        selectedIds: [],
         includeSummary: { included: 0, total: 0 }
     }),
     getters: {
         getFilter: (state: IUseShowStore): IFilter => state.filter,
+        isPageSelected(): boolean {
+            return (
+                this.shows.items.length > 0 &&
+                this.shows.items.every((item) => this.selectedIds.includes(item.id))
+            )
+        },
         get: (state: IUseShowStore): IPagedResult<IShow> => state.shows
     },
     actions: {
         async setFilter(filterVal: IFilter) {
+            if (filterVal.searchQuery !== this.filter.searchQuery) {
+                this.clearSelection()
+            }
             this.filter =
                 filterVal.searchQuery !== this.filter.searchQuery
                     ? { ...filterVal, pageNumber: 1 }
@@ -79,26 +87,23 @@ export const useShowStore = defineStore('show', {
             await services.media.threshold(type, id, hours)
         },
         clearSelection() {
-            this.selectedShows = []
-            this.selectAll = false
+            this.selectedIds = []
         },
         toggleSelectAll() {
-            if (this.selectAll) {
-                this.selectedShows = []
-                this.selectAll = false
+            const pageIds = this.shows.items.map((item) => item.id)
+            if (this.isPageSelected) {
+                this.selectedIds = this.selectedIds.filter((id) => !pageIds.includes(id))
             } else {
-                this.selectedShows = [...this.shows.items]
-                this.selectAll = true
+                this.selectedIds = [...new Set([...this.selectedIds, ...pageIds])]
             }
         },
+        async selectAllMatching() {
+            this.selectedIds = await services.media.showIds(this.filter.searchQuery)
+        },
         toggleSelect(show: IShow) {
-            const index = this.selectedShows.findIndex((s) => s.id === show.id)
-            if (index === -1) {
-                this.selectedShows.push(show)
-            } else {
-                this.selectedShows.splice(index, 1)
-            }
-            this.selectAll = this.selectedShows.length === this.shows.items.length
+            this.selectedIds = this.selectedIds.includes(show.id)
+                ? this.selectedIds.filter((id) => id !== show.id)
+                : [...this.selectedIds, show.id]
         }
     }
 })

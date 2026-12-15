@@ -61,7 +61,18 @@ const service = (
                 })
         })
     },
-    remove<T>(translationRequest: ITranslationRequest): Promise<T> {
+    requestIds(searchQuery: string): Promise<number[]> {
+        return new Promise((resolve, reject) => {
+            http.get(`${resource}/requests/ids`.addParams({ searchQuery: searchQuery }))
+                .then((response: AxiosResponse<number[]>) => {
+                    resolve(response.data)
+                })
+                .catch((error: AxiosError) => {
+                    reject(error.response)
+                })
+        })
+    },
+    remove<T>(translationRequest: Pick<ITranslationRequest, 'id'>): Promise<T> {
         return new Promise((resolve, reject) => {
             http.post(`${resource}/remove`, translationRequest)
                 .then((response: AxiosResponse<T>) => {
