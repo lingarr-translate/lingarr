@@ -10,6 +10,7 @@ using Lingarr.Server.Interfaces.Services;
 using Lingarr.Server.Interfaces.Services.Translation;
 using Lingarr.Server.Models.FileSystem;
 using Lingarr.Server.Services;
+using Lingarr.Server.Services.Subtitle;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Extensions;
 using SubtitleValidationOptions = Lingarr.Server.Models.SubtitleValidationOptions;
@@ -186,29 +187,7 @@ public class TranslationJob
             var translator = new SubtitleTranslationService(services, _logger, _progressService, useTranslatedContext);
             var subtitles = await _subtitleService.ReadSubtitles(request.SubtitleToTranslate);
 
-            // subtitle already carries a translation from an earlier prior run.
-            // Group by Position and keep the most recent row in case the same position was used more than once.
-            var persistedLines = (await _dbContext.TranslationRequestLines
-                    .Where(line => line.TranslationRequestId == request.Id)
-                    .Select(line => new { line.Id, line.Position, line.Target })
-                    .ToListAsync(cancellationToken))
-                .GroupBy(line => line.Position)
-                .ToDictionary(g => g.Key, g => g.OrderByDescending(l => l.Id).First().Target);
-
-            if (persistedLines.Count > 0)
-            {
-                _logger.LogInformation(
-                    "Resuming translation for request {RequestId}: {Resumed} of {Total} lines already translated.",
-                    request.Id, persistedLines.Count, subtitles.Count);
-
-                foreach (var subtitle in subtitles)
-                {
-                    if (persistedLines.TryGetValue(subtitle.Position, out var target))
-                    {
-                        subtitle.TranslatedLines = [target];
-                    }
-                }
-            }
+            var resumedPositions = await RestoreTranslatedLines(request, subtitles, cancellationToken);
 
             List<SubtitleItem> translatedSubtitles;
             if (settings[SettingKeys.Translation.UseBatchTranslation] == "true"
@@ -271,9 +250,9 @@ public class TranslationJob
             }
 
             // statistics tracking, only count subtitles translated by this run
-            var newlyTranslatedSubtitles = persistedLines.Count == 0
+            var newlyTranslatedSubtitles = resumedPositions.Count == 0
                 ? translatedSubtitles
-                : translatedSubtitles.Where(s => !persistedLines.ContainsKey(s.Position)).ToList();
+                : translatedSubtitles.Where(s => !resumedPositions.Contains(s.Position)).ToList();
             await _statisticsService.UpdateTranslationStatisticsFromSubtitles(
                 request, serviceType, translationService.ModelName, newlyTranslatedSubtitles);
 
@@ -299,6 +278,64 @@ public class TranslationJob
             await _progressService.Emit(translationRequest, 0);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Fills in the subtitles an earlier run of the request already translated and removes the stored lines
+    /// that cannot be reused, so those subtitles are translated again.
+    /// </summary>
+    /// <remarks>
+    /// A position alone does not identify a subtitle: content API callers number their own lines, and the file
+    /// can change between runs. A stored line is only reused when its source text is that of the subtitle.
+    /// </remarks>
+    /// <returns>The positions of the subtitles that were filled in.</returns>
+    private async Task<HashSet<int>> RestoreTranslatedLines(
+        TranslationRequest request,
+        List<SubtitleItem> subtitles,
+        CancellationToken cancellationToken)
+    {
+        var storedLines = await _dbContext.TranslationRequestLines
+            .Where(line => line.TranslationRequestId == request.Id)
+            .OrderByDescending(line => line.Id)
+            .ToListAsync(cancellationToken);
+        if (storedLines.Count == 0)
+        {
+            return [];
+        }
+
+        var linesByPosition = storedLines.ToLookup(line => line.Position);
+        var reusedLines = new HashSet<TranslationRequestLine>();
+        foreach (var subtitle in subtitles)
+        {
+            var source = NormalizeSource(string.Join(" ", subtitle.Lines));
+            var line = linesByPosition[subtitle.Position]
+                .FirstOrDefault(storedLine => NormalizeSource(storedLine.Source) == source);
+            if (line == null)
+            {
+                continue;
+            }
+
+            subtitle.TranslatedLines = [line.Target];
+            reusedLines.Add(line);
+        }
+
+        _logger.LogInformation(
+            "Resuming translation for request {RequestId}: {Resumed} of {Total} lines already translated, {Discarded} stored lines do not match the subtitle and are discarded.",
+            request.Id, reusedLines.Count, subtitles.Count, storedLines.Count - reusedLines.Count);
+
+        _dbContext.TranslationRequestLines.RemoveRange(storedLines.Where(line => !reusedLines.Contains(line)));
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return reusedLines.Select(line => line.Position).ToHashSet();
+    }
+
+    /// <summary>
+    /// Reduces source text to its words, because stored lines can differ from the file in markup and line breaks.
+    /// </summary>
+    private static string NormalizeSource(string source)
+    {
+        return string.Join(" ", SubtitleFormatterService.RemoveMarkup(source)
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 
     private async Task WriteSubtitles(TranslationRequest translationRequest,
