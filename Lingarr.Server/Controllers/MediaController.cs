@@ -72,7 +72,31 @@ public class MediaController : ControllerBase
             pageSize);
         return Ok(value);
     }
-    
+
+    /// <summary>
+    /// Retrieves the ids of every movie matching the search query, for select-all.
+    /// </summary>
+    /// <param name="searchQuery">An optional search query to filter movies by title.</param>
+    /// <returns>Returns an HTTP 200 OK response with the matching movie ids.</returns>
+    [HttpGet("movies/ids")]
+    public async Task<ActionResult<List<int>>> GetMovieIds(string? searchQuery)
+    {
+        var value = await _mediaService.GetMovieIds(searchQuery);
+        return Ok(value);
+    }
+
+    /// <summary>
+    /// Retrieves the ids of every show matching the search query, for select-all.
+    /// </summary>
+    /// <param name="searchQuery">An optional search query to filter shows by title.</param>
+    /// <returns>Returns an HTTP 200 OK response with the matching show ids.</returns>
+    [HttpGet("shows/ids")]
+    public async Task<ActionResult<List<int>>> GetShowIds(string? searchQuery)
+    {
+        var value = await _mediaService.GetShowIds(searchQuery);
+        return Ok(value);
+    }
+
     /// <summary>
     /// Sets the include status of a specified media item for translation.
     /// When include is true, the item will be eligible for translation.

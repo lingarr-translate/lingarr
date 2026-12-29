@@ -50,6 +50,20 @@ public interface IMediaService
         int pageSize);
 
     /// <summary>
+    /// Retrieves the ids of every movie whose title matches the same search as <see cref="GetMovies"/>.
+    /// </summary>
+    /// <param name="searchQuery">Optional title search</param>
+    /// <returns>The matching movie ids</returns>
+    Task<List<int>> GetMovieIds(string? searchQuery);
+
+    /// <summary>
+    /// Retrieves the ids of every show whose title matches the same search as <see cref="GetShows"/>.
+    /// </summary>
+    /// <param name="searchQuery">Optional title search</param>
+    /// <returns>The matching show ids</returns>
+    Task<List<int>> GetShowIds(string? searchQuery);
+
+    /// <summary>
     /// Retrieves a movie id (lingarr's id) from the database with a Radarr movie id.
     /// If it is not in the database, it will try to sync the Movie with Radarr
     /// If the Movie is not found in Rdarr either, 0 will be returned

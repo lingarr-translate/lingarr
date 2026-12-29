@@ -73,6 +73,8 @@ export interface IMediaService {
         sortBy: string,
         ascending: boolean
     ): Promise<T>
+    movieIds(searchQuery: string): Promise<number[]>
+    showIds(searchQuery: string): Promise<number[]>
     include<T>(mediaType: MediaType, id: number, include: boolean): Promise<T>
     includeAll<T>(mediaType: MediaType, include: boolean): Promise<T>
     includeSummary(mediaType: MediaType): Promise<IIncludeSummary>
@@ -123,8 +125,9 @@ export interface ITranslationRequestService {
         sortBy: string,
         ascending: boolean
     ): Promise<T>
+    requestIds(searchQuery: string): Promise<number[]>
     cancel<T>(translationRequest: ITranslationRequest): Promise<T>
-    remove<T>(translationRequest: ITranslationRequest): Promise<T>
+    remove<T>(translationRequest: Pick<ITranslationRequest, 'id'>): Promise<T>
     retry<T>(translationRequest: ITranslationRequest): Promise<T>
     resume<T>(translationRequest: ITranslationRequest): Promise<T>
     proofread<T>(translationRequest: ITranslationRequest): Promise<T>

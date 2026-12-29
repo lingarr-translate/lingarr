@@ -9,7 +9,7 @@
                     v-if="isSelectMode"
                     class="hover:text-primary-content/50 cursor-pointer rounded-md border border-accent px-2 py-1 text-primary-content transition-colors"
                     @click="handleDelete">
-                    Delete ({{ translationRequestStore.selectedRequests.length }})
+                    Delete ({{ translationRequestStore.selectedIds.length }})
                 </button>
                 <button
                     class="hover:text-primary-content/50 cursor-pointer rounded-md border border-accent px-2 py-1 text-primary-content transition-colors"
@@ -54,10 +54,19 @@
                     v-if="isSelectMode"
                     class="col-span-1 flex items-center justify-center px-4 py-2">
                     <CheckboxComponent
-                        :model-value="translationRequestStore.selectAll"
+                        :model-value="translationRequestStore.isPageSelected"
                         @change="translationRequestStore.toggleSelectAll()" />
                 </div>
             </div>
+            <SelectAllNotice
+                v-if="isSelectMode"
+                :page-count="translationRequests.items.length"
+                :total-count="translationRequests.totalCount"
+                :selected-count="translationRequestStore.selectedIds.length"
+                singular="translation request"
+                plural="translation requests"
+                :page-selected="translationRequestStore.isPageSelected"
+                @select-all="translationRequestStore.selectAllMatching()" />
             <div
                 v-for="item in translationRequests.items"
                 :key="item.id"
@@ -81,9 +90,7 @@
                         <CheckboxComponent
                             v-if="isSelectMode"
                             :model-value="
-                                translationRequestStore.selectedRequests.some(
-                                    (request) => request.id === item.id
-                                )
+                                translationRequestStore.selectedIds.includes(item.id)
                             "
                             @change="translationRequestStore.toggleSelect(item)" />
                     </span>
@@ -151,9 +158,7 @@
                     class="hidden items-center justify-center py-2 xl:col-span-1 xl:flex xl:px-4">
                     <CheckboxComponent
                         :model-value="
-                            translationRequestStore.selectedRequests.some(
-                                (request) => request.id === item.id
-                            )
+                            translationRequestStore.selectedIds.includes(item.id)
                         "
                         @change="translationRequestStore.toggleSelect(item)" />
                 </div>
@@ -192,6 +197,7 @@ import TranslationCompletedAt from '@/components/common/TranslationCompletedAt.v
 import BadgeComponent from '@/components/common/BadgeComponent.vue'
 import CheckboxComponent from '@/components/common/CheckboxComponent.vue'
 import ProofreadScore from '@/components/common/ProofreadScore.vue'
+import SelectAllNotice from '@/components/common/SelectAllNotice.vue'
 
 const signalR = useSignalR()
 const hubConnection = ref<Hub>()
@@ -251,8 +257,8 @@ const toggleSelectMode = () => {
 }
 
 const handleDelete = async () => {
-    for (const request of translationRequestStore.getSelectedRequests) {
-        await translationRequestStore.remove(request)
+    for (const id of translationRequestStore.selectedIds) {
+        await translationRequestStore.remove({ id })
     }
     translationRequestStore.clearSelection()
     translationRequestStore.fetch()
