@@ -38,6 +38,10 @@
                             </span>
                         </BadgeComponent>
                     </ContextMenu>
+                    <ExtractSubtitlesButton
+                        :media-ids="[episode.id]"
+                        :media-type="MEDIA_TYPE.EPISODE"
+                        @extracted="emit('extracted')" />
                 </div>
                 <div class="ml-auto flex items-center gap-2 px-1 md:py-2">
                     <ToggleButton
@@ -66,11 +70,15 @@ import BadgeComponent from '@/components/common/BadgeComponent.vue'
 import ContextMenu from '@/components/layout/ContextMenu.vue'
 import ToggleButton from '@/components/common/ToggleButton.vue'
 import ActiveTranslationBadge from '@/components/common/ActiveTranslationBadge.vue'
+import ExtractSubtitlesButton from '@/components/common/ExtractSubtitlesButton.vue'
 import { useShowStore } from '@/store/show'
 
 const props = defineProps<{
     episodes: IEpisode[]
     subtitles: ISubtitle[]
+}>()
+const emit = defineEmits<{
+    extracted: []
 }>()
 const showStore = useShowStore()
 

@@ -71,6 +71,8 @@ The following settings are all **optional** and can be provided via environment 
 With **Extract embedded subtitles** enabled under Settings, Subtitle, Lingarr downloads ffmpeg into `FFMPEG_PATH`, about 220 MB on disk.
 Automation and webhooks then extract the embedded text subtitles of a video next to it before translating. Streams without a language and image subtitles such as PGS are skipped.
 
+To extract by hand, use **Extract** on a movie or episode, **Extract all** on a season, or **Extract subtitles** on the movies selected with **Translate multiple**. The extracted subtitles then show up in the list and can be translated like any other.
+
 Without internet access, copy `ffmpeg` and `ffprobe` into `FFMPEG_PATH` yourself.
 
 ## Telemetry

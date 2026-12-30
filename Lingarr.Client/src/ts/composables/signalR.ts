@@ -1,5 +1,6 @@
 import {
     IActiveTranslation,
+    IExtractionQueueItem,
     ILineProofread,
     ILineTranslated,
     IRequestProgress,
@@ -28,6 +29,7 @@ export type EventCallbacks = {
     RequestProgress: (requestProgress: IRequestProgress) => void
     ActiveTranslations: (activeTranslations: IActiveTranslation[]) => void
     JobStateUpdated: (jobId: string, state: string) => void
+    ExtractionUpdated: (item: IExtractionQueueItem) => void
     LineTranslated: (line: ILineTranslated) => void
     LineProofread: (line: ILineProofread) => void
 }

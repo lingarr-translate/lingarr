@@ -8,6 +8,12 @@
                     v-model="navigateToDetails"
                     size="small"
                     label="Open details on request" />
+                <ExtractSubtitlesButton
+                    v-if="isSelectMode && movieStore.selectedMovies.length > 0"
+                    :media-ids="movieStore.selectedMovies.map((movie) => movie.id)"
+                    :media-type="MEDIA_TYPE.MOVIE"
+                    :text="`Extract subtitles (${movieStore.selectedMovies.length})`"
+                    @extracted="movieStore.fetch()" />
                 <ContextMenu
                     v-if="isSelectMode && movieStore.selectedMovies.length > 0"
                     @select="handleTranslate">
@@ -87,7 +93,7 @@
                         </span>
                     </div>
                     <div
-                        :class="item.subtitles?.length ? 'flex' : 'hidden md:flex'"
+                        :class="item.subtitles?.length || extractionEnabled ? 'flex' : 'hidden md:flex'"
                         class="w-full flex-wrap items-center gap-2 md:col-span-4 md:w-auto md:px-4 md:py-2">
                         <ContextMenu
                             v-for="(subtitle, index) in item.subtitles"
@@ -103,6 +109,11 @@
                                 </span>
                             </BadgeComponent>
                         </ContextMenu>
+                        <ExtractSubtitlesButton
+                            v-if="item.fileName"
+                            :media-ids="[item.id]"
+                            :media-type="MEDIA_TYPE.MOVIE"
+                            @extracted="movieStore.fetch()" />
                     </div>
                     <div class="flex items-center gap-2 md:col-span-1 md:px-4 md:py-2">
                         <ToggleButton
@@ -180,6 +191,7 @@ import InputComponent from '@/components/common/InputComponent.vue'
 import CheckboxComponent from '@/components/common/CheckboxComponent.vue'
 import ButtonComponent from '@/components/common/ButtonComponent.vue'
 import ActiveTranslationBadge from '@/components/common/ActiveTranslationBadge.vue'
+import ExtractSubtitlesButton from '@/components/common/ExtractSubtitlesButton.vue'
 
 const movieStore = useMovieStore()
 const settingStore = useSettingStore()
@@ -188,6 +200,10 @@ const translateStore = useTranslateStore()
 
 const settingsCompleted: ComputedRef<string> = computed(
     () => settingStore.getSetting(SETTINGS.RADARR_SETTINGS_COMPLETED) as string
+)
+
+const extractionEnabled: ComputedRef<boolean> = computed(
+    () => settingStore.getSetting(SETTINGS.SUBTITLE_EXTRACTION_ENABLED) === 'true'
 )
 
 const navigateToDetails = computed({

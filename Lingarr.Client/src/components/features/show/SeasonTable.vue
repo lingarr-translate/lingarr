@@ -32,7 +32,12 @@
                         {{ season.episodes.length }}
                         episodes
                     </span>
-                    <span @click.stop>
+                    <span class="flex items-center gap-2" @click.stop>
+                        <ExtractSubtitlesButton
+                            :media-ids="season.episodes.filter((e) => e.fileName).map((e) => e.id)"
+                            :media-type="MEDIA_TYPE.EPISODE"
+                            text="Extract all"
+                            @extracted="expandedSeason?.id === season.id && collectSubtitles()" />
                         <ToggleButton
                             v-model="season.includeInTranslation"
                             size="small"
@@ -50,7 +55,8 @@
             <EpisodeTable
                 v-if="expandedSeason?.id === season.id"
                 :subtitles="subtitles"
-                :episodes="season.episodes" />
+                :episodes="season.episodes"
+                @extracted="collectSubtitles" />
         </div>
     </div>
 </template>
@@ -61,6 +67,7 @@ import { ISeason, ISubtitle, MEDIA_TYPE } from '@/ts'
 import EpisodeTable from '@/components/features/show/EpisodeTable.vue'
 import CaretButton from '@/components/common/CaretButton.vue'
 import ToggleButton from '@/components/common/ToggleButton.vue'
+import ExtractSubtitlesButton from '@/components/common/ExtractSubtitlesButton.vue'
 import services from '@/services'
 import { useShowStore } from '@/store/show'
 
