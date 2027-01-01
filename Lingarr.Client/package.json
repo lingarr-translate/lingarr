@@ -12,28 +12,28 @@
     },
     "dependencies": {
         "@microsoft/signalr": "^11.0.0",
-        "axios": "^1.22.0",
-        "chart.js": "^4.5.1",
+        "axios": "^1.23.0",
+        "chart.js": "^4.6.4",
         "cron-validator": "^1.4.0",
-        "pinia": "^4.1.0",
-        "vue": "^3.5.44",
+        "pinia": "^4.1.1",
+        "vue": "^3.5.48",
         "vue-chartjs": "^5.3.4",
-        "vue-router": "^5.4.0"
+        "vue-router": "^5.7.7"
     },
     "devDependencies": {
         "@tailwindcss/postcss": "^4.3.3",
         "@tailwindcss/vite": "^4.3.3",
-        "@types/node": "^26.6.5",
-        "@vitejs/plugin-vue": "^6.0.10",
-        "oxfmt": "^0.80.0",
-        "oxlint": "^1.89.0",
+        "@types/node": "^26.6.12",
+        "@vitejs/plugin-vue": "^6.1.2",
+        "oxfmt": "^0.85.0",
+        "oxlint": "^1.100.0",
         "tailwindcss": "^4.3.3",
         "typescript": "^6.0.3",
-        "vite": "^8.3.5",
+        "vite": "^8.4.6",
         "vue-tsc": "3.3.11"
     },
     "optionalDependencies": {
-        "@oxfmt/binding-win32-x64-msvc": "^0.80.0",
-        "@oxfmt/binding-linux-x64-gnu": "^0.80.0"
+        "@oxfmt/binding-win32-x64-msvc": "^0.85.0",
+        "@oxfmt/binding-linux-x64-gnu": "^0.85.0"
     }
 }
